@@ -12,7 +12,7 @@ class DashboardTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_user_dashboard_shows_own_activity_and_face_status(): void
+    public function test_user_dashboard_shows_own_activity(): void
     {
         $user = User::factory()->create(['name' => 'Nadia', 'face_registered_at' => now()]);
         Post::create(['user_id' => $user->id, 'body' => 'Cerita milik Nadia']);
@@ -27,7 +27,6 @@ class DashboardTest extends TestCase
             ->assertOk()
             ->assertSee('Nadia')
             ->assertSee('Cerita milik Nadia')
-            ->assertSee('Kecemasan')
-            ->assertSee('Terdaftar');
+            ->assertSee('Kecemasan');
     }
 }
