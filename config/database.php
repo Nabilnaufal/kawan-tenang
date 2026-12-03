@@ -21,6 +21,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Automatic Database Backups
+    |--------------------------------------------------------------------------
+    |
+    | Daily dumps are written here by the db:backup command. Keep only the
+    | newest files so the backup folder cannot grow forever.
+    |
+    */
+
+    'backup' => [
+        'path' => env('DB_BACKUP_PATH', '/home/nabil/Videos/backup-kawan-tenang'),
+        'binary' => env('DB_DUMP_BINARY', '/opt/lampp/bin/mysqldump'),
+        'keep' => (int) env('DB_BACKUP_KEEP', 14),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Database Connections
     |--------------------------------------------------------------------------
     |
