@@ -18,7 +18,7 @@ class BubbleController extends Controller
         $posts = Post::query()
             ->where('is_hidden', false)
             ->when($filter === 'dukungan', fn ($query) => $query->where('tag', 'Perlu dukungan'))
-            ->with(['comments' => fn ($query) => $query->where('is_hidden', false)->latest()])
+            ->with(['user', 'comments.user', 'comments' => fn ($query) => $query->where('is_hidden', false)->latest()])
             ->withCount([
                 'likes',
                 'comments' => fn ($query) => $query->where('is_hidden', false),

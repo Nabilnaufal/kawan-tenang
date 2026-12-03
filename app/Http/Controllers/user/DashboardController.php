@@ -29,7 +29,7 @@ class DashboardController extends Controller
 
         $latestPosts = Post::query()
             ->where('is_hidden', false)
-            ->with(['comments' => fn ($query) => $query->where('is_hidden', false)->latest()])
+            ->with(['user', 'comments.user', 'comments' => fn ($query) => $query->where('is_hidden', false)->latest()])
             ->withCount([
                 'likes',
                 'comments' => fn ($query) => $query->where('is_hidden', false),

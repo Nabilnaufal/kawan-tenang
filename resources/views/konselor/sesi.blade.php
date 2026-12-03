@@ -43,7 +43,7 @@
                     </span>
                     <span class="min-w-0 flex-1">
                         <span class="flex items-center gap-2">
-                            <span class="truncate text-sm font-semibold">Anonim #{{ $sesi->user_id }}</span>
+                            <span class="truncate text-sm font-semibold">{{ $sesi->user?->anonymous_name ?? 'Anonim' }}</span>
                             <span class="ml-auto shrink-0 text-xs text-muted-foreground">{{ $sesi->created_at->diffForHumans() }}</span>
                         </span>
                         <span class="mt-0.5 block truncate text-xs text-muted-foreground">{{ $sesi->topic }} · {{ $sesi->messages_count }} pesan</span>
@@ -64,7 +64,7 @@
             @if ($selected)
                 <x-chat-panel
                     :session="$selected"
-                    name="Anonim #{{ $selected->user_id }}"
+                    name="{{ $selected->user?->anonymous_name ?? 'Anonim' }}"
                     role="Topik: {{ $selected->topic }}"
                     :state="ucfirst($selected->status)"
                     :anonymous="true"

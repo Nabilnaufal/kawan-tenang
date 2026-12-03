@@ -9,7 +9,7 @@
         <div>
             <h2 class="text-lg font-semibold tracking-tight">
                 @if ($role === 'konselor')
-                    Sesi dengan Anonim #{{ $session->user_id }}
+                    Sesi dengan {{ $session->user?->anonymous_name ?? 'Anonim' }}
                 @else
                     Sesi {{ $session->counselor?->name ?? 'menunggu konselor' }}
                 @endif
@@ -22,7 +22,7 @@
     <div>
         <x-chat-panel
             :session="$session"
-            :name="$role === 'konselor' ? 'Anonim #'.$session->user_id : ($session->counselor?->name ?? 'Menunggu konselor')"
+            :name="$role === 'konselor' ? ($session->user?->anonymous_name ?? 'Anonim') : ($session->counselor?->name ?? 'Menunggu konselor')"
             :role="$role === 'konselor' ? 'Pengguna' : 'Konselor'"
             :state="ucfirst($session->status)"
             :anonymous="$role === 'konselor'"

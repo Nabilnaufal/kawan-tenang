@@ -22,6 +22,7 @@
 
     $persistent = $post instanceof \App\Models\Post;
     $milikSaya = auth()->check() && $persistent && (int) $post->user_id === (int) auth()->id();
+    $alias = $persistent ? ($post->user?->anonymous_name ?? 'Anonim') : 'Anonim';
     $waktu = $post->exists ?? false ? $post->created_at->diffForHumans() : $time;
     $id = 'post-' . $post->id;
 @endphp
@@ -35,7 +36,7 @@
         ]) aria-hidden="true"><x-icon name="user" :size="18" /></span>
         <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span class="text-sm font-semibold">{{ $milikSaya ? 'Saya' : 'Anonim' }}</span>
+                <span class="text-sm font-semibold">{{ $milikSaya ? 'Saya' : $alias }}</span>
                 <span class="text-xs text-muted-foreground">{{ $waktu }}</span>
                 @if ($post->tag)<x-status tone="info">{{ $post->tag }}</x-status>@endif
             </div>
@@ -75,7 +76,7 @@
                 'flex size-7 shrink-0 items-center justify-center rounded-full',
                 'bg-secondary text-secondary-foreground' => $komentarMilikSaya,
                 'bg-[#15181b] text-[#faf7ef]' => ! $komentarMilikSaya,
-            ])><x-icon name="user" :size="14" /></span><div class="rounded-xl bg-muted/70 px-3 py-2"><p class="text-xs font-semibold">{{ $komentarMilikSaya ? 'Saya' : 'Anonim' }} <span class="ml-1 font-normal text-muted-foreground">{{ $comment->created_at->diffForHumans() }}</span></p><p class="mt-0.5 text-xs leading-relaxed">{{ $comment->body }}</p></div></div>
+            ])><x-icon name="user" :size="14" /></span><div class="rounded-xl bg-muted/70 px-3 py-2"><p class="text-xs font-semibold">{{ $komentarMilikSaya ? 'Saya' : ($comment->user?->anonymous_name ?? 'Anonim') }} <span class="ml-1 font-normal text-muted-foreground">{{ $comment->created_at->diffForHumans() }}</span></p><p class="mt-0.5 text-xs leading-relaxed">{{ $comment->body }}</p></div></div>
         @empty
             <p class="text-xs text-muted-foreground">Belum ada komentar. Jadi kawan pertama yang mendukung.</p>
         @endforelse

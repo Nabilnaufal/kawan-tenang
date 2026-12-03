@@ -46,6 +46,22 @@ class BubbleTest extends TestCase
             ->assertViewHas('posts', fn ($posts) => $posts->perPage() === 10);
     }
 
+    public function test_each_user_gets_a_unique_anonymous_alias(): void
+    {
+        $author = User::factory()->create();
+        $other = User::factory()->create();
+
+        $this->assertMatchesRegularExpression('/^Anonim\d{4}$/', $author->anonymous_name);
+        $this->assertNotSame($author->anonymous_name, $other->anonymous_name);
+
+        Post::create(['user_id' => $author->id, 'body' => 'Cerita dari penulis lain.']);
+
+        $this->actingAs($other)
+            ->get(route('bubble'))
+            ->assertOk()
+            ->assertSee($author->anonymous_name);
+    }
+
     public function test_user_can_toggle_like_and_report_post(): void
     {
         $user = User::factory()->create();

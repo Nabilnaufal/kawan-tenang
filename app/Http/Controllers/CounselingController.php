@@ -106,7 +106,7 @@ class CounselingController extends Controller
         $session->load(['messages.sender']);
 
         $name = $request->user()->id === $session->counselor_id
-            ? 'Anonim #'.$session->user_id
+            ? ($session->user?->anonymous_name ?? 'Anonim')
             : ($session->counselor?->name ?? 'Konselor');
 
         return response()->json([

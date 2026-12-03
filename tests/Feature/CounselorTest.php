@@ -31,7 +31,7 @@ class CounselorTest extends TestCase
             ->get(route('konselor.dasbor'))
             ->assertOk()
             ->assertSee('Tekanan akademik')
-            ->assertSee('Anonim #'.$user->id);
+            ->assertSee($user->anonymous_name);
 
         $this->actingAs($counselor)
             ->get(route('konselor.sesi.show', $session))

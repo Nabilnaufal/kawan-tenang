@@ -18,7 +18,7 @@ class HomeController extends Controller
 
         $posts = Post::query()
             ->where('is_hidden', false)
-            ->with(['comments' => fn ($query) => $query->where('is_hidden', false)->latest()])
+            ->with(['user', 'comments.user', 'comments' => fn ($query) => $query->where('is_hidden', false)->latest()])
             ->withCount([
                 'likes',
                 'comments' => fn ($query) => $query->where('is_hidden', false),

@@ -109,7 +109,7 @@
                     <li class="flex gap-3">
                         <span class="w-10 shrink-0 font-semibold tabular-nums text-foreground">{{ $sesi->created_at->format('H.i') }}</span>
                         <a href="{{ route('konselor.sesi.show', $sesi) }}" class="min-w-0 text-muted-foreground hover:text-foreground">
-                            <span class="block truncate">{{ $sesi->topic }} · Anonim #{{ $sesi->user_id }}</span>
+                            <span class="block truncate">{{ $sesi->topic }} · {{ $sesi->user?->anonymous_name ?? 'Anonim' }}</span>
                             <span class="block text-[0.7rem]">{{ $sesi->messages_count }} pesan · {{ ucfirst($sesi->status) }}</span>
                         </a>
                     </li>
@@ -137,7 +137,7 @@
                     <li>
                         <a href="{{ route('konselor.sesi.show', $sesi) }}" class="block rounded-xl bg-muted/60 p-3 transition hover:bg-muted">
                             <span class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-semibold">Anonim #{{ $sesi->user_id }} · {{ $sesi->topic }}</span>
+                                <span class="text-xs font-semibold">{{ $sesi->user?->anonymous_name ?? 'Anonim' }} · {{ $sesi->topic }}</span>
                                 <span class="text-xs text-muted-foreground">{{ $sesi->updated_at->diffForHumans() }}</span>
                             </span>
                             <span class="mt-1 block line-clamp-2 text-xs text-muted-foreground">{{ $sesi->counselor_note }}</span>
@@ -168,7 +168,7 @@
                             <span @class(['size-2 rounded-full', 'bg-success' => $sesi->status === 'aktif', 'bg-[#c9971f]' => $sesi->status === 'menunggu', 'bg-muted-foreground/50' => $sesi->status === 'selesai'])></span>
                         </div>
                         <p class="mt-4 text-[0.68rem] tracking-[0.1em] uppercase text-muted-foreground">{{ $sesi->topic }}</p>
-                        <p class="mt-1 text-sm font-semibold">Anonim #{{ $sesi->user_id }}</p>
+                        <p class="mt-1 text-sm font-semibold">{{ $sesi->user?->anonymous_name ?? 'Anonim' }}</p>
                         <p class="mt-0.5 text-xs text-muted-foreground">{{ $sesi->created_at->diffForHumans() }} · {{ $sesi->messages_count }} pesan</p>
                         <span class="mt-auto flex items-center justify-between gap-2 pt-3">
                             <x-status :tone="$tones[$sesi->status] ?? 'neutral'">{{ ucfirst($sesi->status) }}</x-status>
@@ -199,7 +199,7 @@
                         <li>
                             <a href="{{ route('konselor.sesi.show', $sesi) }}" class="block rounded-xl bg-muted/60 p-3 transition hover:bg-muted">
                                 <span class="flex items-center justify-between gap-2">
-                                    <span class="text-xs font-semibold">Anonim #{{ $sesi->user_id }} · {{ $sesi->topic }}</span>
+                                    <span class="text-xs font-semibold">{{ $sesi->user?->anonymous_name ?? 'Anonim' }} · {{ $sesi->topic }}</span>
                                     <span class="text-xs text-muted-foreground">{{ $sesi->updated_at->diffForHumans() }}</span>
                                 </span>
                                 <span class="mt-0.5 block text-xs text-muted-foreground">{{ $sesi->unread_count }} pesan belum dibaca</span>

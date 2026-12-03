@@ -48,6 +48,25 @@ class User extends Authenticatable implements MustVerifyEmailContract
         'face_descriptor',
     ];
 
+    protected static function booted(): void
+    {
+        static::creating(function (User $user) {
+            $user->anonymous_name ??= self::newAnonymousName();
+        });
+    }
+
+    /**
+     * Pick a unique public alias such as "Anonim1190".
+     */
+    public static function newAnonymousName(): string
+    {
+        do {
+            $name = 'Anonim'.random_int(1000, 9999);
+        } while (static::where('anonymous_name', $name)->exists());
+
+        return $name;
+    }
+
     public function isPengguna(): bool
     {
         return $this->role === self::ROLE_PENGGUNA;
