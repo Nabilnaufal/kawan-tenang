@@ -67,7 +67,7 @@
                         <button type="button" class="flex size-9 items-center justify-center rounded-full text-lg transition hover:scale-110 hover:bg-muted" :class="reaction === key ? 'bg-muted' : ''" :title="meta.label" :aria-label="meta.label" @click="pilih(key)" x-text="meta.emoji"></button>
                     </template>
                 </div>
-                <button type="button" class="flex items-center gap-1.5 rounded-lg px-2 py-1.5 hover:bg-muted" title="Tahan untuk memilih reaksi" aria-label="Beri reaksi" :aria-pressed="reaction !== null" @pointerdown="mulai" @pointerup="berhenti" @pointerleave="berhenti" @contextmenu.prevent @click="ketuk">
+                <button type="button" class="flex items-center gap-1.5 rounded-lg px-2 py-1.5 hover:bg-muted" title="Tahan untuk memilih reaksi" aria-label="Beri reaksi" :aria-pressed="reaction !== null" @pointerdown="mulai" @pointerup="berhenti" @pointerleave="berhenti" @contextmenu.prevent @keydown.enter.prevent="open = !open" @keydown.space.prevent="open = !open" @click="ketuk">
                     <span class="text-base leading-none" x-show="reaction" x-text="reaction ? reactions[reaction].emoji : ''"></span>
                     <x-icon name="heart" :size="16" x-show="! reaction" />
                     <span x-text="total">{{ $reactionCounts->sum() }}</span>
