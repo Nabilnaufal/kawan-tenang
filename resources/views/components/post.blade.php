@@ -62,9 +62,9 @@
         @auth
         @if ($persistent)
             <div class="relative flex items-center gap-1.5" x-data="reaksiPost({ url: '{{ route('bubble.suka', $post) }}', reaction: @js($reactionSaya), counts: @js($reactionCounts), reactions: @js($reactions) })" @click.outside="open = false">
-                <div x-show="open" x-cloak x-transition.opacity class="absolute bottom-full left-0 z-20 mb-2 flex gap-1 rounded-full bg-card p-1 shadow-lg ring-1 ring-border" aria-label="Pilih reaksi">
+                <div x-show="open" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2 scale-75" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0 scale-100" x-transition:leave-end="opacity-0 translate-y-2 scale-75" class="absolute bottom-full left-0 z-20 mb-2 flex origin-bottom-left gap-1 rounded-full bg-card p-1 shadow-lg ring-1 ring-border" aria-label="Pilih reaksi">
                     <template x-for="(meta, key) in reactions" :key="key">
-                        <button type="button" class="flex size-9 items-center justify-center rounded-full text-lg transition hover:scale-110 hover:bg-muted" :class="reaction === key ? 'bg-muted' : ''" :title="meta.label" :aria-label="meta.label" @click="pilih(key)" x-text="meta.emoji"></button>
+                        <button type="button" class="flex size-9 items-center justify-center rounded-full text-lg transition hover:scale-110 hover:bg-muted" :class="[reaction === key ? 'bg-muted' : '', open ? 'animate-reaction' : '']" :style="'animation-delay: ' + (Object.keys(reactions).indexOf(key) * 45) + 'ms'" :title="meta.label" :aria-label="meta.label" @click="pilih(key)" x-text="meta.emoji"></button>
                     </template>
                 </div>
                 <button type="button" class="flex items-center gap-1.5 rounded-lg px-2 py-1.5 hover:bg-muted" title="Tahan untuk memilih reaksi" aria-label="Beri reaksi" :aria-pressed="reaction !== null" @pointerdown="mulai" @pointerup="berhenti" @pointerleave="berhenti" @contextmenu.prevent @keydown.enter.prevent="open = !open" @keydown.space.prevent="open = !open" @click="ketuk">
