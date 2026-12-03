@@ -198,6 +198,70 @@ Alpine.data('pemindaiWajah', () => ({
     },
 }));
 
+Alpine.data('reaksiPost', ({ url, reaction, counts, reactions }) => ({
+    url,
+    reaction,
+    counts,
+    reactions,
+    open: false,
+    timer: null,
+    tahanLama: false,
+    get total() {
+        return Object.values(this.counts).reduce((jumlah, nilai) => jumlah + nilai, 0);
+    },
+    mulai() {
+        this.tahanLama = false;
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => {
+            this.tahanLama = true;
+            this.open = true;
+        }, 400);
+    },
+    berhenti() {
+        clearTimeout(this.timer);
+    },
+    async ketuk() {
+        if (this.tahanLama) {
+            this.tahanLama = false;
+            return;
+        }
+
+        if (this.open) {
+            this.open = false;
+            return;
+        }
+
+        await this.kirim(this.reaction ?? 'love');
+    },
+    async pilih(nilai) {
+        this.open = false;
+        await this.kirim(nilai);
+    },
+    async kirim(nilai) {
+        try {
+            const response = await fetch(this.url, {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? '',
+                },
+                body: JSON.stringify({ reaction: nilai }),
+            });
+
+            if (!response.ok) {
+                return;
+            }
+
+            const data = await response.json();
+            this.reaction = data.reaction;
+            this.counts = data.counts;
+        } catch {
+            // Jaringan putus sementara; biarkan pilihan sebelumnya.
+        }
+    },
+}));
+
 Alpine.data('chatRealtime', ({ poll, send, count }) => ({
     jumlah: count,
     mengirim: false,

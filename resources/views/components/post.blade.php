@@ -23,6 +23,15 @@
     $persistent = $post instanceof \App\Models\Post;
     $milikSaya = auth()->check() && $persistent && (int) $post->user_id === (int) auth()->id();
     $alias = $persistent ? ($post->user?->anonymous_name ?? 'Anonim') : 'Anonim';
+    $reactions = \App\Models\Post::REACTIONS;
+    $reactionCounts = collect($reactions)->map(fn () => 0);
+    if ($persistent) {
+        $milik = $post->likes->countBy(fn ($user) => $user->pivot->reaction);
+        $reactionCounts = collect($reactions)->map(fn ($meta, $key) => (int) $milik->get($key, 0));
+    }
+    $reactionSaya = $persistent && auth()->check()
+        ? $post->likes->firstWhere('id', auth()->id())?->pivot->reaction
+        : null;
     $waktu = $post->exists ?? false ? $post->created_at->diffForHumans() : $time;
     $id = 'post-' . $post->id;
 @endphp
@@ -52,14 +61,33 @@
     <div class="mt-4 flex items-center gap-1 border-t border-border/60 pt-3 text-xs font-medium text-muted-foreground">
         @auth
         @if ($persistent)
-            <button type="button" class="flex items-center gap-1.5 rounded-lg px-2 py-1.5 hover:bg-muted" :class="liked ? 'text-destructive' : ''" :aria-pressed="liked" @click="fetch('{{ route('bubble.suka', $post) }}', { method: 'POST', headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' } }).then(r => r.json()).then(data => { liked = data.liked; likes = data.likes })">
-                <x-icon name="heart" :size="16" x-bind:fill="liked ? 'currentColor' : 'none'" /><span x-text="likes">{{ $post->likes_count }}</span><span class="sr-only">suka</span>
-            </button>
+            <div class="relative flex items-center gap-1.5" x-data="reaksiPost({ url: '{{ route('bubble.suka', $post) }}', reaction: @js($reactionSaya), counts: @js($reactionCounts), reactions: @js($reactions) })" @click.outside="open = false">
+                <div x-show="open" x-cloak x-transition.opacity class="absolute bottom-full left-0 z-20 mb-2 flex gap-1 rounded-full bg-card p-1 shadow-lg ring-1 ring-border" aria-label="Pilih reaksi">
+                    <template x-for="(meta, key) in reactions" :key="key">
+                        <button type="button" class="flex size-9 items-center justify-center rounded-full text-lg transition hover:scale-110 hover:bg-muted" :class="reaction === key ? 'bg-muted' : ''" :title="meta.label" :aria-label="meta.label" @click="pilih(key)" x-text="meta.emoji"></button>
+                    </template>
+                </div>
+                <button type="button" class="flex items-center gap-1.5 rounded-lg px-2 py-1.5 hover:bg-muted" title="Tahan untuk memilih reaksi" aria-label="Beri reaksi" :aria-pressed="reaction !== null" @pointerdown="mulai" @pointerup="berhenti" @pointerleave="berhenti" @contextmenu.prevent @click="ketuk">
+                    <span class="text-base leading-none" x-show="reaction" x-text="reaction ? reactions[reaction].emoji : ''"></span>
+                    <x-icon name="heart" :size="16" x-show="! reaction" />
+                    <span x-text="total">{{ $reactionCounts->sum() }}</span>
+                </button>
+                <template x-for="(meta, key) in reactions" :key="'count-'+key">
+                    <span x-show="counts[key] > 0" class="flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-[0.7rem]" :title="meta.label">
+                        <span x-text="meta.emoji"></span><span x-text="counts[key]"></span>
+                    </span>
+                </template>
+            </div>
         @else
             <span class="flex items-center gap-1.5 px-2 py-1.5"><x-icon name="heart" :size="16" />{{ $post->likes_count }}</span>
         @endif
         @else
             <span class="flex items-center gap-1.5 px-2 py-1.5"><x-icon name="heart" :size="16" />{{ $post->likes_count }}</span>
+            @foreach ($reactionCounts as $key => $count)
+                @if ($count > 0)
+                    <span class="flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-[0.7rem]" title="{{ $reactions[$key]['label'] }}">{{ $reactions[$key]['emoji'] }} {{ $count }}</span>
+                @endif
+            @endforeach
         @endauth
         <button type="button" class="flex items-center gap-1.5 rounded-lg px-2 py-1.5 hover:bg-muted" :aria-expanded="showComments" @click="showComments = !showComments"><x-icon name="chat" :size="16" />{{ $post->comments_count }}<span class="sr-only">komentar</span></button>
         @auth

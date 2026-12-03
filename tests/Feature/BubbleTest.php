@@ -62,6 +62,44 @@ class BubbleTest extends TestCase
             ->assertSee($author->anonymous_name);
     }
 
+    public function test_user_can_pick_and_remove_a_support_reaction(): void
+    {
+        $user = User::factory()->create();
+        $post = Post::create([
+            'user_id' => $user->id,
+            'body' => 'Cerita anonim.',
+        ]);
+
+        $this->actingAs($user);
+
+        $this->postJson(route('bubble.suka', $post), ['reaction' => 'peluk'])
+            ->assertOk()
+            ->assertJsonPath('reaction', 'peluk')
+            ->assertJsonPath('likes', 1)
+            ->assertJsonPath('counts.peluk', 1)
+            ->assertJsonPath('counts.love', 0);
+
+        $this->assertDatabaseHas('post_likes', [
+            'post_id' => $post->id,
+            'user_id' => $user->id,
+            'reaction' => 'peluk',
+        ]);
+
+        auth()->logout();
+        $this->get(route('bubble'))->assertOk()->assertSee('🤗');
+        $this->actingAs($user);
+
+        $this->postJson(route('bubble.suka', $post), ['reaction' => 'peluk'])
+            ->assertOk()
+            ->assertJsonPath('reaction', null)
+            ->assertJsonPath('likes', 0);
+
+        $this->assertDatabaseMissing('post_likes', [
+            'post_id' => $post->id,
+            'user_id' => $user->id,
+        ]);
+    }
+
     public function test_user_can_toggle_like_and_report_post(): void
     {
         $user = User::factory()->create();
@@ -72,9 +110,11 @@ class BubbleTest extends TestCase
 
         $this->actingAs($user);
 
-        $this->postJson(route('bubble.suka', $post))
+        $this->postJson(route('bubble.suka', $post), ['reaction' => 'love'])
             ->assertOk()
-            ->assertJson(['liked' => true, 'likes' => 1]);
+            ->assertJsonPath('reaction', 'love')
+            ->assertJsonPath('likes', 1)
+            ->assertJsonPath('counts.love', 1);
 
         $this->post(route('bubble.lapor', $post), [
             'reason' => 'Spam atau penipuan',

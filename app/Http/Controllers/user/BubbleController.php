@@ -4,6 +4,7 @@ namespace App\Http\Controllers\user;
 
 use App\Http\Controllers\Controller;
 use App\Models\Post;
+use Illuminate\Validation\Rule;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ class BubbleController extends Controller
         $posts = Post::query()
             ->where('is_hidden', false)
             ->when($filter === 'dukungan', fn ($query) => $query->where('tag', 'Perlu dukungan'))
-            ->with(['user', 'comments.user', 'comments' => fn ($query) => $query->where('is_hidden', false)->latest()])
+            ->with(['user', 'likes', 'comments.user', 'comments' => fn ($query) => $query->where('is_hidden', false)->latest()])
             ->withCount([
                 'likes',
                 'comments' => fn ($query) => $query->where('is_hidden', false),
@@ -70,11 +71,33 @@ class BubbleController extends Controller
 
     public function like(Request $request, Post $post): JsonResponse|RedirectResponse
     {
-        $hasil = $post->likes()->toggle($request->user()->id);
-        $liked = count($hasil['attached']) > 0;
+        $data = $request->validate([
+            'reaction' => ['nullable', Rule::in(array_keys(Post::REACTIONS))],
+        ]);
+
+        $reaction = $data['reaction'] ?? 'love';
+        $userId = $request->user()->id;
+        $current = $post->likes()->whereKey($userId)->first()?->pivot->reaction;
+
+        if ($current === $reaction) {
+            $post->likes()->detach($userId);
+        } else {
+            $post->likes()->syncWithoutDetaching([$userId => ['reaction' => $reaction]]);
+        }
 
         if ($request->wantsJson()) {
-            return response()->json(['liked' => $liked, 'likes' => $post->likes()->count()]);
+            $counts = $post->likes()
+                ->selectRaw('reaction, count(*) as total')
+                ->groupBy('reaction')
+                ->pluck('total', 'reaction');
+
+            return response()->json([
+                'reaction' => $current === $reaction ? null : $reaction,
+                'likes' => $post->likes()->count(),
+                'counts' => collect(Post::REACTIONS)
+                    ->map(fn ($meta, $key) => (int) ($counts[$key] ?? 0))
+                    ->all(),
+            ]);
         }
 
         return back();

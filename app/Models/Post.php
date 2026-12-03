@@ -12,6 +12,13 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Post extends Model
 {
+    public const REACTIONS = [
+        'love' => ['emoji' => '❤️', 'label' => 'Love'],
+        'peluk' => ['emoji' => '🤗', 'label' => 'Peluk'],
+        'semangat' => ['emoji' => '💪', 'label' => 'Semangat'],
+        'dukung' => ['emoji' => '🙏', 'label' => 'Dukung'],
+    ];
+
     protected $fillable = ['user_id', 'body', 'tag', 'is_hidden'];
 
     protected function casts(): array
@@ -39,7 +46,7 @@ class Post extends Model
 
     public function likes(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'post_likes')->withTimestamps();
+        return $this->belongsToMany(User::class, 'post_likes')->withPivot('reaction')->withTimestamps();
     }
 
     public function reports(): MorphMany
