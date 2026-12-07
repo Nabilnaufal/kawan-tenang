@@ -12,7 +12,13 @@
             <h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Manajemen pengguna</h2>
             <p class="mt-1 text-sm text-muted-foreground">Kelola akun pengguna, konselor, dan administrator.</p>
         </div>
-        <span class="rounded-full bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground neu-sm">{{ $users->total() }} akun</span>
+        <div class="flex items-center gap-2">
+            <a href="{{ route('admin.pengguna.ekspor', array_filter(['role' => $role, 'q' => $search])) }}" class="inline-flex items-center gap-1.5 rounded-full bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground neu-sm transition hover:bg-muted">
+                <x-icon name="download" :size="14" />
+                Ekspor CSV
+            </a>
+            <span class="rounded-full bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground neu-sm">{{ $users->total() }} akun</span>
+        </div>
     </div>
 
     @if (session('status'))

@@ -64,6 +64,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('/verifikasi', 'verifikasi')->name('verifikasi');
     Route::get('/dasbor', [UserDashboardController::class, 'index'])->name('dasbor');
     Route::get('/profil', [ProfileController::class, 'show'])->name('profil');
+    Route::get('/profil/ekspor', [ProfileController::class, 'export'])->name('profil.ekspor');
     Route::patch('/profil', [ProfileController::class, 'update'])->name('profil.update');
     Route::patch('/profil/wajah', [ProfileController::class, 'registerFace'])->name('profil.wajah.update');
     Route::delete('/profil/wajah', [ProfileController::class, 'forgetFace'])->name('profil.wajah.destroy');
@@ -93,6 +94,7 @@ Route::middleware(['auth', 'verified', 'konselor'])->prefix('konselor')->name('k
 Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dasbor');
     Route::get('/pengguna', [AdminUserController::class, 'index'])->name('pengguna');
+    Route::get('/pengguna/ekspor', [AdminUserController::class, 'export'])->name('pengguna.ekspor');
     Route::patch('/pengguna/{user}/status', [AdminUserController::class, 'toggleActive'])->name('pengguna.status');
     Route::get('/laporan', [AdminReportController::class, 'index'])->name('laporan');
     Route::patch('/laporan/{report}', [AdminReportController::class, 'update'])->name('laporan.update');

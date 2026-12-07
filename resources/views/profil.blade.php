@@ -5,9 +5,17 @@
     @if (session('status'))
         <p class="mb-4 rounded-xl bg-success/10 p-3 text-xs font-medium text-success">{{ session('status') }}</p>
     @endif
-    <div class="mb-5">
-        <h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Profil</h2>
-        <p class="mt-1 text-sm text-muted-foreground">Kelola akun dan identitas publikmu.</p>
+    <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <h2 class="text-xl font-semibold tracking-tight sm:text-2xl">Profil</h2>
+            <p class="mt-1 text-sm text-muted-foreground">Kelola akun dan identitas publikmu.</p>
+        </div>
+        @if ($role === 'pengguna')
+            <a href="{{ route('profil.ekspor') }}" class="inline-flex items-center gap-1.5 rounded-full bg-card px-3.5 py-2 text-xs font-semibold text-foreground neu-sm transition hover:bg-muted">
+                <x-icon name="download" :size="14" />
+                Ekspor data saya (CSV)
+            </a>
+        @endif
     </div>
 
     <div class="grid items-stretch gap-4 lg:grid-cols-2">

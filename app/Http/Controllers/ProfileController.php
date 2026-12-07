@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Csv;
 use App\Support\Wajah;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProfileController extends Controller
 {
@@ -15,6 +17,28 @@ class ProfileController extends Controller
             'user' => $request->user(),
             'role' => $request->user()->role,
         ]);
+    }
+
+    public function export(Request $request): StreamedResponse
+    {
+        $user = $request->user();
+
+        return Csv::download(
+            'data-saya-'.$user->id.'-'.now()->format('Y-m-d').'.csv',
+            ['Nama', 'Email', 'NIM', 'Prodi', 'Peran', 'Alias Anonim', 'Status Akun', 'Email Terverifikasi', 'Wajah Terdaftar', 'Dibuat'],
+            [[
+                $user->name,
+                $user->email,
+                $user->nim,
+                $user->prodi,
+                $user->role,
+                $user->anonymous_name,
+                $user->is_active ? 'Aktif' : 'Nonaktif',
+                $user->email_verified_at ? 'Ya' : 'Belum',
+                $user->face_registered_at ? 'Ya' : 'Belum',
+                $user->created_at?->format('Y-m-d H:i'),
+            ]],
+        );
     }
 
     public function update(Request $request): RedirectResponse
